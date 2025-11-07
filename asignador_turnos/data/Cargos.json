@@ -1,0 +1,33 @@
+{
+  "Taller": [
+    {"Especialidad": "Auxiliar De Latoneria Y Pintura"},
+    {"Especialidad": "Operador De Alistamiento"},
+    {"Especialidad": "Supervisor De Mantenimiento"},
+    {"Especialidad": "Tecnico Carrocero A"},
+    {"Especialidad": "Tecnico Carrocero B"},
+    {"Especialidad": "Tecnico Carrocero C"},
+    {"Especialidad": "Tecnico De Latoneria Y Pintura A"},
+    {"Especialidad": "Tecnico De Latoneria Y Pintura B"},
+    {"Especialidad": "Tecnico De Latoneria Y Pintura C"},
+    {"Especialidad": "Tecnico Electrico A"},
+    {"Especialidad": "Tecnico Electrico B"},
+    {"Especialidad": "Tecnico Electrico C"},
+    {"Especialidad": "Tecnico Electromecanico"},
+    {"Especialidad": "Tecnico En Llantas"},
+    {"Especialidad": "Tecnico Mecanico A"},
+    {"Especialidad": "Tecnico Mecanico B"},
+    {"Especialidad": "Tecnico Mecanico C"}
+  ],
+  "Programacion": [
+    {"Especialidad": "Auxiliar Programacion Y Control De Mtto"}
+  ],
+  "ITS": [
+    {"Especialidad": "Tecnico De Soporte Sts"},
+    {"Especialidad": "Supervisor Sts"}
+  ],
+  "Infraestructura": [
+    {"Especialidad": "Tecnico De Infraestructura Electrica A"},
+    {"Especialidad": "Tecnico De Infraestructura Electrica B"},
+    {"Especialidad": "Tecnico De Infraestructura Electrica D"}
+  ]
+}

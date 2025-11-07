@@ -1,0 +1,1871 @@
+/* Reset y estilos base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* Paleta Principal - Regla 60-30-10 - Diseño Serio y Profesional */
+    
+    /* Color Dominante - 60% Fondos */
+    --background-primary: #fbfafa;        /* Blanco puro - Fondo principal */
+    --background-secondary: #f3f0f0;      /* Gris muy claro - Fondo secundario */
+    
+    /* Color Principal - 30% Marca */
+    --brand-color: #32383d;               /* Gris Serio - Logo, headers, navegación */
+    --brand-light: #4F4F4F;               /* Gris profesional variante */
+    --brand-lighter: #6C757D;             /* Gris medio */
+    
+    /* Color de Acento Principal - 10% CTA */
+    --accent-color: #386641;              /* Amarillo Dorado - Botones CTA */
+    --accent-hover: #E6B000;              /* Hover del acento amarillo */
+    
+    /* Color de Acento Secundario - Uso Sutil */
+    --accent-secondary: #386641;          /* Verde Bosque - Iconos, estados confirmados */
+    --accent-secondary-light: #6A994E;    /* Verde claro */
+    --accent-secondary-lighter: #B3E5C1;  /* Verde muy claro */
+    
+    /* Textos */
+    --text-primary: #2C3E50;              /* Gris serio para texto principal */
+    --text-secondary: #6C757D;            /* Gris medio para texto secundario */
+    --text-light: #FFFFFF;                /* Texto claro sobre fondos oscuros */
+    --text-on-accent: #2C3E50;            /* Texto sobre amarillo dorado */
+    
+    /* Elementos UI */
+    --border-color: #E0E0E0;              /* Bordes suaves */
+    --border-dark: #D0D0D0;               /* Bordes más definidos */
+    --disabled-bg: #A9A9A9;               /* Turnos ocupados - Gris claro */
+    --disabled-text: #707070;             /* Texto deshabilitado */
+    --shadow: rgba(0, 0, 0, 0.08);        /* Sombras sutiles */
+    --shadow-strong: rgba(0, 0, 0, 0.15); /* Sombras más fuertes */
+}
+
+body {
+    font-family: 'Inter', 'Roboto', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--background-secondary);
+    color: var(--text-primary);
+    line-height: 1.3;
+    font-size: 16px;
+}
+
+/* Contenedor principal */
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar (Aside izquierdo) - Gris Serio Profesional */
+.sidebar {
+    width: 340px;
+    background-color: var(--brand-color);
+    position: fixed;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    box-shadow: 2px 0 16px var(--shadow-strong);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid var(--border-dark);
+    overflow-y: auto;
+}
+
+.sidebar-logo {
+    width: 100%;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 2px solid var(--brand-light);
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.logo-img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: brightness(1.1);
+}
+
+/* Calendario Interactivo en Sidebar */
+.sidebar-calendar {
+    width: 100%;
+    padding: 1rem;
+    color: var(--text-light);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+}
+
+.calendar-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.calendar-nav {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-light);
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.calendar-nav:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 0.5rem;
+}
+
+.weekday {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0.25rem 0;
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-light);
+    position: relative;
+}
+
+.calendar-day:hover:not(.empty) {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.05);
+}
+
+.calendar-day.empty {
+    background: transparent;
+    cursor: default;
+}
+
+.calendar-day.today {
+    background: var(--accent-secondary);
+    color: var(--text-light);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(56, 102, 65, 0.4);
+}
+
+.calendar-day.sunday {
+    background: #0077B6;
+    color: var(--text-light);
+    font-weight: 500;
+}
+
+.calendar-day.holiday {
+    background: #0077B6;
+    color: var(--text-light);
+    font-weight: 600;
+}
+
+.calendar-day.selected {
+    border: 2px solid var(--accent-color);
+    background: rgba(255, 195, 0, 0.2);
+}
+
+/* Highlight de período al hacer hover sobre cards */
+.calendar-day.period-highlight {
+    outline: 2px solid #FFC107;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 8px rgba(255, 193, 7, 0.4), 0 0 8px rgba(255, 193, 7, 0.3);
+    transform: scale(1.03);
+    z-index: 5;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+/* Mantener colores originales para días especiales con highlight sutil */
+.calendar-day.period-highlight.today {
+    background: var(--accent-secondary);
+    box-shadow: inset 0 0 10px rgba(255, 193, 7, 0.5), 0 0 10px rgba(255, 193, 7, 0.4);
+}
+
+.calendar-day.period-highlight.holiday,
+.calendar-day.period-highlight.sunday {
+    background: #0077B6;
+    box-shadow: inset 0 0 10px rgba(255, 193, 7, 0.5), 0 0 10px rgba(255, 193, 7, 0.4);
+}
+
+/* Sidebar - Selector de Turnos */
+.sidebar-turnos {
+    width: 100%;
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 1rem;
+}
+
+.sidebar-section-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+    text-align: center;
+}
+
+.sidebar-select {
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 1em;
+    padding-right: 2rem;
+}
+
+.sidebar-select:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.sidebar-select:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-select option {
+    background-color: var(--brand-color);
+    color: #FFFFFF;
+    padding: 0.5rem;
+}
+
+.turnos-table-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Scrollbar personalizado para la tabla de turnos */
+.turnos-table-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.turnos-table-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+.turnos-table-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+.turnos-table-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.turnos-table {
+    width: 100%;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    border-collapse: collapse;
+}
+
+.turnos-table th,
+.turnos-table td {
+    padding: 0.25rem 0.3rem;
+    text-align: left;
+    color: var(--text-light);
+}
+
+.turnos-table th {
+    background-color: rgba(0, 0, 0, 0.2);
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    position: sticky;
+    top: 0;
+}
+
+.turnos-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.2s ease;
+}
+
+.turnos-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Estilos por tipo de jornada */
+.turnos-table tbody tr.jornada-noche {
+    background-color: rgba(63, 81, 181, 0.2);
+}
+
+.turnos-table tbody tr.jornada-dia {
+    background-color: rgba(255, 193, 7, 0.15);
+}
+
+.turnos-table tbody tr.jornada-tarde {
+    background-color: rgba(255, 152, 0, 0.15);
+}
+
+.turnos-table tbody tr.jornada-manana {
+    background-color: rgba(76, 175, 80, 0.15);
+}
+
+.error-message {
+    color: #ff6b6b;
+    font-size: 0.75rem;
+    padding: 0.5rem;
+    background-color: rgba(255, 107, 107, 0.1);
+    border-radius: 4px;
+}
+
+#turnos-loading {
+    color: var(--text-light);
+    font-size: 0.75rem;
+    padding: 0.5rem;
+    text-align: center;
+}
+
+/* Leyenda de turnos */
+.turnos-legend {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.legend-item-turno {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.legend-color.jornada-noche {
+    background-color: rgba(63, 81, 181, 0.7);
+}
+
+.legend-color.jornada-dia {
+    background-color: rgba(255, 193, 7, 0.7);
+}
+
+.legend-color.jornada-tarde {
+    background-color: rgba(255, 152, 0, 0.7);
+}
+
+.legend-color.jornada-manana {
+    background-color: rgba(76, 175, 80, 0.7);
+}
+
+.legend-text-turno {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Contenido principal */
+.main-content {
+    flex: 1;
+    margin-left: 340px;
+    padding: 1.5rem 2.5rem 1rem 2.5rem;
+    background-color: var(--background-secondary);
+}
+
+.header {
+    margin-bottom: 1rem;
+    padding: 1.5rem 3rem;
+    background: linear-gradient(135deg, #0077B6 0%, #005A8D 100%);
+    border-radius: 12px;
+    box-shadow: 0 6px 25px rgba(0, 119, 182, 0.25);
+    position: relative;
+    overflow: hidden;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px;
+    left: -30px;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.header > div {
+    position: relative;
+    z-index: 0.5;
+}
+
+.header h1 {
+    font-size: 2.25rem;
+    color: #FFFFFF;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-subtitle {
+    font-size: 1.125rem;
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 400;
+    margin-top: 0;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.subtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+}
+
+.content {
+    background-color: var(--background-primary);
+    border-radius: 8px;
+    padding: 1rem 1rem 0.5rem 1rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    border: 1px solid var(--border-color);
+    min-height: 12px;
+}
+
+/* Layout de 3 columnas (ahora 4) */
+.three-columns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+}
+
+.column {
+    background-color: var(--background-secondary);
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.column:hover {
+    box-shadow: 0 4px 12px var(--shadow);
+    transform: translateY(-2px);
+}
+
+.column-title {
+    font-size: 1rem;
+    color: var(--brand-color);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 2px solid var(--border-color);
+    line-height: 1.2;
+}
+
+/* Tabla de datos */
+.table-container {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.1;
+}
+
+.data-table thead {
+    background-color: var(--brand-color);
+    color: var(--text-light);
+}
+
+.data-table th {
+    padding: 0.3rem 0.5rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-bottom: 2px solid var(--border-dark);
+    line-height: 1.1;
+}
+
+.data-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+.data-table tbody tr:hover {
+    background-color: rgba(0, 119, 182, 0.05);
+}
+
+.data-table td {
+    padding: 0.3rem 0.5rem;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    line-height: 1.1;
+}
+
+.data-table .text-center {
+    text-align: center;
+}
+
+.data-table tfoot {
+    background-color: var(--background-secondary);
+    border-top: 2px solid var(--brand-color);
+}
+
+.data-table .total-row td {
+    padding: 0.3rem 0.5rem;
+    font-weight: 700;
+    color: var(--brand-color);
+    line-height: 1.1;
+}
+
+/* Botones - CTA Principal (Amarillo Dorado con Texto Gris Serio) */
+.btn-primary,
+.btn-cta {
+    padding: 0.65rem 1.5rem;
+    background-color: var(--accent-color);
+    color: var(--text-on-accent);
+    border: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 8px rgba(255, 195, 0, 0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.btn-primary:hover,
+.btn-cta:hover {
+    background-color: var(--accent-hover);
+    box-shadow: 0 5px 15px rgba(255, 195, 0, 0.45);
+    transform: translateY(-2px);
+}
+
+.btn-primary:active,
+.btn-cta:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(255, 195, 0, 0.3);
+}
+
+/* Botones Secundarios - Blanco con Borde Gris Serio */
+.btn-secondary {
+    padding: 0.875rem 2rem;
+    background-color: var(--background-primary);
+    color: var(--brand-color);
+    border: 2px solid var(--brand-color);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background-color: var(--brand-color);
+    color: var(--text-light);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-strong);
+}
+
+/* Cards/Tarjetas - Diseño Limpio y Minimalista */
+.card {
+    background-color: var(--background-primary);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px var(--shadow);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.card-header {
+    padding: 1.5rem;
+    border-bottom: 2px solid var(--border-dark);
+    background-color: var(--background-secondary);
+}
+
+.card-title {
+    font-size: 1.375rem;
+    color: var(--brand-color);
+    font-weight: 700;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Calendario/Vista de Turnos - Diseño Profesional y Limpio */
+.calendar-container {
+    background-color: var(--background-primary);
+    border-radius: 8px;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+}
+
+/* Turnos Disponibles - Borde Verde Bosque Sutil */
+.shift-available {
+    background-color: var(--background-primary);
+    color: var(--text-primary);
+    border: 2px solid var(--accent-secondary);
+    border-left: 4px solid var(--accent-secondary);
+    border-radius: 4px;
+    padding: 1rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.shift-available::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent-secondary);
+    border-radius: 50%;
+}
+
+.shift-available:hover {
+    background-color: var(--accent-secondary-lighter);
+    border-color: var(--accent-secondary);
+    cursor: pointer;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+/* Turnos Ocupados - Gris Claro */
+.shift-occupied {
+    background-color: var(--disabled-bg);
+    color: var(--text-light);
+    border: 2px solid var(--border-dark);
+    border-radius: 4px;
+    padding: 1rem;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Turno Seleccionado - Borde Amarillo Dorado Grueso */
+.shift-selected,
+.shift-current {
+    border: 3px solid var(--accent-color);
+    background-color: var(--background-primary);
+    box-shadow: 0 0 0 4px rgba(255, 195, 0, 0.25);
+    transform: scale(1.02);
+}
+
+/* Estado Confirmado - Marcado con Verde */
+.shift-confirmed {
+    border-left: 4px solid var(--accent-secondary);
+    background-color: var(--background-primary);
+}
+
+/* Inputs y Formularios - Diseño Limpio */
+input[type="text"],
+input[type="email"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    background-color: var(--background-primary);
+    transition: all 0.3s ease;
+    font-family: inherit;
+    line-height: 1.2;
+}
+
+.date-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    background-color: var(--background-primary);
+    transition: all 0.3s ease;
+    font-family: inherit;
+    cursor: pointer;
+    line-height: 1.2;
+}
+
+input:hover,
+select:hover,
+textarea:hover,
+.date-input:hover {
+    border-color: var(--border-dark);
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.date-input:focus {
+    outline: none;
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 3px rgba(56, 102, 65, 0.1);
+    background-color: var(--background-primary);
+}
+
+/* Checkboxes personalizados */
+.checkbox-group {
+    margin-bottom: 0.3rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    line-height: 1.2;
+}
+
+.checkbox-label:hover {
+    background-color: rgba(56, 102, 65, 0.05);
+}
+
+.checkbox-input {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--accent-secondary);
+}
+
+/* Carga de archivos */
+.file-upload-section {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Labels */
+label {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.2;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 0.5rem;
+}
+
+.select-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    background-color: var(--background-primary);
+    transition: all 0.3s ease;
+    font-family: inherit;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232C3E50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1em;
+    padding-right: 2.5rem;
+    line-height: 1.2;
+}
+
+.select-input:hover {
+    border-color: var(--border-dark);
+}
+
+.select-input:focus {
+    outline: none;
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 3px rgba(56, 102, 65, 0.1);
+}
+
+/* Multiselect */
+.select-input.multiselect {
+    appearance: auto;
+    background-image: none;
+    padding-right: 0.75rem;
+    cursor: pointer;
+}
+
+.select-input.multiselect option {
+    padding: 0.2rem;
+    cursor: pointer;
+    line-height: 1.2;
+}
+
+.select-input.multiselect option:checked {
+    background: var(--accent-secondary);
+    color: var(--text-light);
+}
+
+.multiselect-hint {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-top: 0.3rem;
+    font-style: italic;
+}
+
+/* Contenedor de acción para botón */
+.action-container {
+    margin-top: 0.5rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: flex-start;
+}
+
+/* Botón Empezar - Verde */
+.btn-start {
+    padding: 0.6rem 1.2rem;
+    background-color: #2E7D32;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 6px rgba(46, 125, 50, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    line-height: 1.2;
+}
+
+.btn-start:hover {
+    background-color: #388E3C;
+    box-shadow: 0 4px 10px rgba(46, 125, 50, 0.4);
+    transform: translateY(-1px);
+}
+
+.btn-start:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+}
+
+/* Vista de Resultados - Distribución de Personal */
+.resultados-container {
+    padding: 1rem;
+}
+
+.resultados-header {
+    background: linear-gradient(135deg, #0077B6 0%, #005A8D 100%);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    color: #FFFFFF;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.resultados-header-content {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    align-items: center;
+    flex: 1;
+}
+
+.resultados-header-left {
+    display: flex;
+    align-items: center;
+}
+
+.resultados-header-right {
+    display: flex;
+    align-items: center;
+}
+
+.resultados-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+    color: #FFFFFF;
+    white-space: nowrap;
+}
+
+.resultados-info {
+    margin: 0;
+}
+
+.resultados-info p {
+    margin: 0.15rem 0;
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.btn-volver {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.btn-volver:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: translateX(-3px);
+}
+
+/* Sección de Grupo */
+.grupo-section {
+    margin-bottom: 2rem;
+    background-color: var(--background-primary);
+    padding: 1.25rem;
+    border-radius: 8px;
+    border: 2px solid var(--brand-color);
+    box-shadow: 0 3px 10px var(--shadow);
+}
+
+.grupo-titulo {
+    font-size: 1.4rem;
+    color: var(--brand-color);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--brand-color);
+}
+
+/* Tarjeta de Especialidad */
+.especialidad-card {
+    background-color: var(--background-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.especialidad-card:hover {
+    box-shadow: 0 4px 12px var(--shadow);
+    transform: translateY(-2px);
+}
+
+.especialidad-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.especialidad-nombre {
+    font-size: 1.1rem;
+    color: var(--accent-secondary);
+    font-weight: 600;
+    margin: 0;
+}
+
+.especialidad-count {
+    background-color: var(--accent-secondary);
+    color: #FFFFFF;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Tabla de Personal */
+.personal-table-container {
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.personal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.personal-table thead {
+    background-color: var(--brand-color);
+    color: var(--text-light);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.personal-table th {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-dark);
+}
+
+.personal-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+.personal-table tbody tr:hover {
+    background-color: rgba(0, 119, 182, 0.05);
+}
+
+.personal-table td {
+    padding: 0.5rem 0.75rem;
+    color: var(--text-primary);
+}
+
+.no-personal {
+    text-align: center;
+    color: var(--text-secondary);
+    font-style: italic;
+    padding: 1rem;
+}
+
+/* Scrollbar personalizado para tabla de personal */
+.personal-table-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.personal-table-container::-webkit-scrollbar-track {
+    background: var(--background-secondary);
+    border-radius: 4px;
+}
+
+.personal-table-container::-webkit-scrollbar-thumb {
+    background: var(--brand-color);
+    border-radius: 4px;
+}
+
+.personal-table-container::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-light);
+}
+
+/* Tablas de Asignación de Turnos por Especialidad */
+.grupo-asignacion {
+    margin-bottom: 1.5rem;
+    background-color: var(--background-primary);
+    padding: 1rem;
+    border-radius: 10px;
+    border: 2px solid var(--brand-color);
+    box-shadow: 0 4px 15px var(--shadow);
+}
+
+.grupo-titulo-asignacion {
+    font-size: 1.4rem;
+    color: var(--brand-color);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--brand-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Contenedor de Cargo/Especialidad (nivel superior) */
+.cargo-container {
+    background: linear-gradient(135deg, var(--background-secondary) 0%, rgba(0, 119, 182, 0.02) 100%);
+    border: 2px solid var(--brand-color);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 119, 182, 0.1);
+}
+
+.cargo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, var(--brand-color) 0%, #005A8D 100%);
+    color: #FFFFFF;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.cargo-nombre {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #FFFFFF;
+    flex: 1;
+}
+
+/* Contenedor de períodos */
+.periodos-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Card de Período (puede haber múltiples por cargo) */
+.periodo-card {
+    background-color: var(--background-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.periodo-card:hover {
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.periodo-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    background: rgba(0, 119, 182, 0.03);
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+}
+
+/* Opciones de cálculo (checkbox y campo de semanas) */
+.opciones-calculo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    margin-left: auto;
+}
+
+.checkbox-equitativo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    user-select: none;
+}
+
+.checkbox-equitativo input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--accent-secondary);
+}
+
+.checkbox-equitativo span {
+    white-space: nowrap;
+}
+
+.semanas-container {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid var(--border-color);
+}
+
+.label-semanas {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.input-semanas-noche {
+    width: 60px;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-primary);
+    background-color: var(--background-primary);
+    transition: all 0.3s ease;
+}
+
+.input-semanas-noche:enabled {
+    border-color: var(--brand-color);
+    background-color: #FFFFFF;
+}
+
+.input-semanas-noche:disabled {
+    background-color: #f0f0f0;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.input-semanas-noche:enabled:hover {
+    border-color: var(--accent-secondary);
+}
+
+.input-semanas-noche:enabled:focus {
+    outline: none;
+    border-color: var(--brand-color);
+    box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+}
+
+/* Botón de calcular período */
+.btn-calcular-periodo {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    color: #FFFFFF;
+    border: none;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(23, 162, 184, 0.3);
+}
+
+.btn-calcular-periodo:hover {
+    background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(23, 162, 184, 0.4);
+}
+
+.btn-calcular-periodo:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(23, 162, 184, 0.3);
+}
+
+.btn-calcular-periodo:disabled {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
+/* Estilos heredados - mantener para compatibilidad temporal */
+.especialidad-header-asignacion {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.especialidad-nombre-asignacion {
+    font-size: 1.1rem;
+    color: var(--accent-secondary);
+    font-weight: 600;
+    margin: 0;
+}
+
+.periodo-badge {
+    background: linear-gradient(135deg, var(--brand-color) 0%, #005A8D 100%);
+    color: #FFFFFF;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 119, 182, 0.3);
+    white-space: nowrap;
+}
+
+.total-badge {
+    background: linear-gradient(135deg, var(--accent-secondary) 0%, #2d5f3a 100%);
+    color: #FFFFFF;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(56, 102, 65, 0.3);
+    white-space: nowrap;
+}
+
+/* Badge de asignados con estados dinámicos */
+.asignados-badge {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    color: #FFFFFF;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(108, 117, 125, 0.3);
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+/* Estado: Completo (suma = total) - Verde satisfactorio */
+.asignados-badge.completo {
+    background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.4);
+    animation: pulse-success 2s ease-in-out infinite;
+}
+
+@keyframes pulse-success {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.6);
+    }
+}
+
+/* Estado: Incompleto (suma < total) - Amarillo advertencia */
+.asignados-badge.incompleto {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    color: #212529;
+    box-shadow: 0 2px 6px rgba(255, 193, 7, 0.4);
+}
+
+/* Estado: Excedido (suma > total) - Rojo error */
+.asignados-badge.excedido {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4);
+    animation: pulse-error 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-error {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.7);
+    }
+}
+
+/* Destacar el número cuando cambia */
+.cantidad-asignada {
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Badge de turnos seleccionados con estados dinámicos */
+.turnos-badge {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    color: #FFFFFF;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(108, 117, 125, 0.3);
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+/* Estado: Completo (todos seleccionados y diferentes) - Azul satisfactorio */
+.turnos-badge.completo {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.4);
+    animation: pulse-turnos-success 2s ease-in-out infinite;
+}
+
+@keyframes pulse-turnos-success {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.6);
+    }
+}
+
+/* Estado: Incompleto (faltan por seleccionar) - Amarillo advertencia */
+.turnos-badge.incompleto {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    color: #212529;
+    box-shadow: 0 2px 6px rgba(255, 193, 7, 0.4);
+}
+
+/* Estado: Duplicado (hay turnos repetidos) - Rojo error */
+.turnos-badge.duplicado {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4);
+    animation: pulse-turnos-error 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-turnos-error {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.7);
+    }
+}
+
+/* Destacar números en badge de turnos */
+.turnos-seleccionados,
+.turnos-requeridos {
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Select con turno duplicado */
+.select-turno.duplicado {
+    border-color: #dc3545 !important;
+    background-color: rgba(220, 53, 69, 0.1) !important;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.25) !important;
+}
+
+/* Layout de dos columnas para turnos */
+.turnos-layout-container {
+    display: grid;
+    grid-template-columns: 15% 85%;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Contenedor de Cantidad de Turnos - Columna 1 (15%) */
+.cantidad-turnos-container {
+    padding: 0.5rem;
+    background-color: rgba(0, 119, 182, 0.05);
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    align-items: stretch;
+}
+
+.label-cantidad-turnos {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.input-cantidad-turnos {
+    width: 70px;
+    padding: 0.4rem 0.5rem;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-primary);
+    background-color: var(--background-primary);
+    transition: all 0.3s ease;
+}
+
+.input-cantidad-turnos:hover {
+    border-color: var(--brand-color);
+    background-color: rgba(0, 119, 182, 0.05);
+}
+
+.input-cantidad-turnos:focus {
+    outline: none;
+    border-color: var(--brand-color);
+    box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+    background-color: #FFFFFF;
+}
+
+/* Contenedor Dinámico de Turnos - Columna 2 (85%) */
+.turnos-dinamicos-container {
+    display: flex;
+    align-items: flex-start;
+}
+
+.turnos-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    background-color: var(--background-primary);
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    width: 100%;
+}
+
+.turno-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 85px;
+    max-width: 100px;
+    padding: 0.1rem;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.turno-group:hover {
+    border-color: var(--accent-secondary);
+    box-shadow: 0 1px 4px var(--shadow);
+}
+
+.turno-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.select-turno {
+    width: 100%;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    font-size: 0.75rem;
+    color: var(--text-primary);
+    background-color: var(--background-primary);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.select-turno:hover {
+    border-color: var(--brand-color);
+}
+
+.select-turno:focus {
+    outline: none;
+    border-color: var(--brand-color);
+    box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+}
+
+.input-cantidad-personas {
+    width: 100%;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-primary);
+    background-color: var(--background-primary);
+    transition: all 0.3s ease;
+}
+
+.input-cantidad-personas:hover {
+    border-color: var(--accent-secondary);
+    background-color: rgba(56, 102, 65, 0.05);
+}
+
+.input-cantidad-personas:focus {
+    outline: none;
+    border-color: var(--brand-color);
+    box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+    background-color: #FFFFFF;
+}
+
+.input-cantidad-personas.error {
+    border-color: #dc3545;
+    background-color: rgba(220, 53, 69, 0.05);
+}
+
+/* Mensaje de Validación */
+.validacion-mensaje {
+    padding: 0.5rem 0.75rem;
+    background-color: rgba(220, 53, 69, 0.1);
+    border-left: 4px solid #dc3545;
+    border-radius: 4px;
+    color: #dc3545;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+/* Scrollbar para tabla de turnos */
+.tabla-turnos-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.tabla-turnos-container::-webkit-scrollbar-track {
+    background: var(--background-secondary);
+    border-radius: 4px;
+}
+
+.tabla-turnos-container::-webkit-scrollbar-thumb {
+    background: var(--brand-color);
+    border-radius: 4px;
+}
+
+.tabla-turnos-container::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-light);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .especialidad-header-asignacion {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    /* Apilar columnas verticalmente en móviles */
+    .turnos-layout-container {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .turnos-wrapper {
+        flex-direction: column;
+    }
+    
+    .turno-group {
+        min-width: 100%;
+    }
+    
+    /* Resultados header responsive */
+    .resultados-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.75rem;
+    }
+    
+    .resultados-header-content {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        width: 100%;
+    }
+    
+    .resultados-title {
+        font-size: 1.1rem;
+    }
+    
+    .resultados-info p {
+        font-size: 0.8rem;
+    }
+    
+    .btn-volver {
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+}
+
+/* Utilidades */
+.text-center {
+    text-align: center;
+}
+
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+
+/* Estado de carga y mensajes */
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+}
+
+.message-success {
+    padding: 1rem 1.5rem;
+    background-color: var(--accent-secondary-lighter);
+    border-left: 4px solid var(--accent-secondary);
+    border-radius: 4px;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    border: 1px solid var(--accent-secondary-light);
+}
+
+.message-error {
+    padding: 1rem 1.5rem;
+    background-color: #FFE5E5;
+    border-left: 4px solid #D32F2F;
+    border-radius: 4px;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    border: 1px solid #FFCDD2;
+}
+
+.message-info {
+    padding: 1rem 1.5rem;
+    background-color: #FFF8E1;
+    border-left: 4px solid var(--accent-color);
+    border-radius: 4px;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    border: 1px solid var(--accent-hover);
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+    .three-columns {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .main-content {
+        padding: 1.5rem 2rem;
+    }
+    
+    .header h1 {
+        font-size: 2rem;
+    }
+    
+    .three-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+        transition: width 0.3s ease;
+        overflow: hidden;
+    }
+    
+    .sidebar:hover {
+        width: 340px;
+    }
+    
+    .sidebar-logo {
+        padding: 0.5rem;
+    }
+    
+    .logo-img {
+        max-width: 50px;
+        width: 100%;
+    }
+    
+    .sidebar:hover .logo-img {
+        max-width: 100%;
+        width: 100%;
+    }
+    
+    .sidebar-calendar {
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .sidebar:hover .sidebar-calendar {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .main-content {
+        margin-left: 70px;
+        padding: 1.5rem;
+    }
+
+    .header h1 {
+        font-size: 1.75rem;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+    }
+    
+    .content {
+        padding: 1.5rem;
+    }
+    
+    .btn-primary,
+    .btn-cta,
+    .btn-secondary {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 1rem;
+    }
+    
+    .header {
+        margin-bottom: 1.5rem;
+    }
+    
+    .header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .subtitle {
+        font-size: 0.9rem;
+    }
+    
+    .content {
+        padding: 1rem;
+    }
+}
+

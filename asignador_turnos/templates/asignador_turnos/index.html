@@ -1,0 +1,706 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Turnos Mantenimiento</title>
+    <!-- Google Fonts - Tipografía Profesional -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'asignador_turnos/css/styles.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Aside izquierdo -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="{% static 'asignador_turnos/img/logo.png' %}" alt="Logo" class="logo-img">
+            </div>
+            
+            <!-- Calendario Interactivo -->
+            <div class="sidebar-calendar">
+                <div class="calendar-header">
+                    <button class="calendar-nav" id="prevMonth">&lt;</button>
+                    <span class="calendar-title" id="currentMonth"></span>
+                    <button class="calendar-nav" id="nextMonth">&gt;</button>
+                </div>
+                <div class="calendar-weekdays">
+                    <div class="weekday">D</div>
+                    <div class="weekday">L</div>
+                    <div class="weekday">M</div>
+                    <div class="weekday">M</div>
+                    <div class="weekday">J</div>
+                    <div class="weekday">V</div>
+                    <div class="weekday">S</div>
+                </div>
+                <div class="calendar-days" id="calendarDays"></div>
+            </div>
+
+            <!-- Selector de Turnos -->
+            <div class="sidebar-turnos">
+                <h3 class="sidebar-section-title">Turnos por Grupo</h3>
+                <select id="grupo-turnos-select" class="sidebar-select">
+                    <option value="">-- Seleccione grupo --</option>
+                    <option value="Taller">Taller</option>
+                    <option value="Programacion">Programación</option>
+                    <option value="ITS">ITS</option>
+                    <option value="Infraestructura">Infraestructura</option>
+                </select>
+                
+                <div id="turnos-container" class="turnos-table-container" style="display: none;">
+                    <table id="turnos-table" class="turnos-table">
+                        <thead>
+                            <tr>
+                                <th>Turno</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Jornada</th>
+                            </tr>
+                        </thead>
+                        <tbody id="turnos-tbody">
+                        </tbody>
+                    </table>
+                    <div class="turnos-legend">
+                        <div class="legend-item-turno">
+                            <span class="legend-color jornada-noche"></span>
+                            <span class="legend-text-turno">Noche</span>
+                        </div>
+                        <div class="legend-item-turno">
+                            <span class="legend-color jornada-dia"></span>
+                            <span class="legend-text-turno">Día</span>
+                        </div>
+                        <div class="legend-item-turno">
+                            <span class="legend-color jornada-tarde"></span>
+                            <span class="legend-text-turno">Tarde</span>
+                        </div>
+                        <div class="legend-item-turno">
+                            <span class="legend-color jornada-manana"></span>
+                            <span class="legend-text-turno">Mañana</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="turnos-loading" style="display: none;">Cargando...</div>
+                <div id="turnos-error" style="display: none;" class="error-message"></div>
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="main-content">
+            <header class="header text-center">
+                <div>
+                    <h1>Sistema de Gestión de Turnos Mantenimiento</h1>
+                    <h4 class="header-subtitle">Configuración y generación inteligente de mallas de turnos</h4>
+                </div>
+            </header>
+
+            <section class="content">
+                {% if mostrar_resultados %}
+                <!-- Vista de Resultados: Asignación de Turnos -->
+                <div class="resultados-container">
+                    <div class="resultados-header">
+                        <div class="resultados-header-content">
+                            <div class="resultados-header-left">
+                                <h2 class="resultados-title">Distribución de Personal</h2>
+                            </div>
+                            <div class="resultados-header-right">
+                                <div class="resultados-info">
+                                    <p><strong>Grupos:</strong> {{ grupos_seleccionados|join:", " }}</p>
+                                    <p><strong>Período:</strong> {{ fecha_inicio }} - {{ fecha_fin }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{% url 'index' %}" class="btn-volver">← Nueva Asignación</a>
+                    </div>
+
+                    {% for grupo_data in distribucion_por_grupo %}
+                    <div class="grupo-asignacion">
+                        <h3 class="grupo-titulo-asignacion">{{ grupo_data.nombre_grupo }}</h3>
+                        
+                        {% for esp in grupo_data.especialidades %}
+                        <!-- Contenedor del Cargo/Especialidad (nivel superior) -->
+                        <div class="cargo-container">
+                            <div class="cargo-header">
+                                <h4 class="cargo-nombre">{{ esp.nombre }}</h4>
+                                <span class="total-badge">Total disponible: {{ esp.total_personal }} personas</span>
+                            </div>
+                            
+                            <!-- Contenedor de períodos (puede tener múltiples) -->
+                            <div class="periodos-container">
+                                <!-- Período inicial -->
+                                <div class="periodo-card" 
+                                     data-grupo="{{ grupo_data.nombre_grupo }}"
+                                     data-especialidad="{{ esp.nombre }}"
+                                     data-total="{{ esp.total_personal }}"
+                                     data-fecha-inicio="{{ fecha_inicio }}"
+                                     data-fecha-fin="{{ fecha_fin }}"
+                                     data-periodo-id="1">
+                                    <div class="periodo-header">
+                                        <span class="periodo-badge">{{ fecha_inicio }} - {{ fecha_fin }}</span>
+                                        <span class="turnos-badge" data-seleccionados="0" data-total-turnos="0">
+                                            Turnos: <span class="turnos-seleccionados">0</span> / <span class="turnos-requeridos">0</span>
+                                        </span>
+                                        <span class="asignados-badge" data-asignados="0" data-total="{{ esp.total_personal }}">
+                                            Asignados: <span class="cantidad-asignada">0</span> / {{ esp.total_personal }}
+                                        </span>
+                                        <div class="opciones-calculo">
+                                            <label class="checkbox-equitativo">
+                                                <input type="checkbox" class="check-equitativo" checked>
+                                                <span>Asignación equitativa</span>
+                                            </label>
+                                            <div class="semanas-container" style="display: none;">
+                                                <label for="semanas-noche-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" class="label-semanas">
+                                                    Semanas a noche:
+                                                </label>
+                                                <input type="number" 
+                                                       id="semanas-noche-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
+                                                       class="input-semanas-noche" 
+                                                       min="1" 
+                                                       max="52"
+                                                       value="4"
+                                                       disabled>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn-calcular-periodo" title="Calcular asignación">
+                                            🧮 Calcular
+                                        </button>
+                                    </div>
+                            
+                            <!-- Layout de dos columnas para turnos -->
+                            <div class="turnos-layout-container">
+                                <!-- Columna 1: Campo para cantidad de turnos (15%) -->
+                                <div class="cantidad-turnos-container">
+                                    <label for="cant-turnos-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" class="label-cantidad-turnos">
+                                        Cantidad de turnos:
+                                    </label>
+                                    <input type="number" 
+                                           id="cant-turnos-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"
+                                           class="input-cantidad-turnos"
+                                           min="0" 
+                                           max="{{ grupo_data.turnos|length }}"
+                                           value="0"
+                                           data-turnos='{{ grupo_data.turnos|safe }}'>
+                                </div>
+                                
+                                <!-- Columna 2: Contenedor dinámico para los turnos (85%) -->
+                                <div class="turnos-dinamicos-container">
+                                    <!-- Se llenará dinámicamente con JavaScript -->
+                                </div>
+                            </div>
+                            
+                            <div class="validacion-mensaje" style="display: none;"></div>
+                            
+                            <!-- Hidden input con los turnos disponibles en JSON -->
+                            <script type="application/json" class="turnos-data">
+{{ grupo_data.turnos_json|safe }}
+                            </script>
+                                </div><!-- Fin periodo-card -->
+                            </div><!-- Fin periodos-container -->
+                        </div><!-- Fin cargo-container -->
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <!-- Formulario de Configuración -->
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    <div class="three-columns">
+                        <!-- Columna 1: Selección de Grupos -->
+                        <div class="column">
+                            <h3 class="column-title">Selección de Grupos</h3>
+                            <div class="form-group">
+                                <select id="grupo-select" name="grupos" class="select-input multiselect" multiple size="5">
+                                    <option value="Taller">Taller</option>
+                                    <option value="Programacion">Programación</option>
+                                    <option value="ITS">ITS</option>
+                                    <option value="Infraestructura">Infraestructura</option>
+                                    <option value="Todos">Todos</option>
+                                </select>
+                                <small class="multiselect-hint">Mantén Ctrl para seleccionar múltiples</small>
+                            </div>
+                        </div>
+
+                        <!-- Columna 2: Rango de Fechas -->
+                        <div class="column">
+                            <h3 class="column-title">Rango de Fechas</h3>
+                            <div class="form-group">
+                                <label for="fecha-inicio">Fecha de inicio:</label>
+                                <input type="date" id="fecha-inicio" name="fecha_inicio" class="date-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fecha-fin">Fecha de fin:</label>
+                                <input type="date" id="fecha-fin" name="fecha_fin" class="date-input" required>
+                            </div>
+                        </div>
+
+                        <!-- Columna 3: Carga de Archivos -->
+                        <div class="column">
+                            <h3 class="column-title">Carga de Archivos</h3>
+                            <div class="file-upload-section">
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="check-vacaciones" name="incluir_vacaciones" class="checkbox-input" checked>
+                                        <span>Vacaciones</span>
+                                    </label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="check-incapacidades" name="incluir_incapacidades" class="checkbox-input" checked>
+                                        <span>Incapacidades</span>
+                                    </label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="check-restricciones" name="incluir_restricciones" class="checkbox-input" checked>
+                                        <span>Restricciones</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                    <!-- Columna 4: Resumen por Grupos -->
+                    <div class="column">
+                        <h3 class="column-title">Resumen por Grupos</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Grupo</th>
+                                        <th>Especialidades</th>
+                                        <th>Personal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fila in tabla_grupos %}
+                                    <tr>
+                                        <td>{{ fila.Grupo }}</td>
+                                        <td class="text-center">{{ fila.cantidad_especialidades }}</td>
+                                        <td class="text-center">{{ fila.cantidad_personal }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="total-row">
+                                        <td><strong>TOTAL</strong></td>
+                                        <td class="text-center"><strong>{{ total_especialidades }}</strong></td>
+                                        <td class="text-center"><strong>{{ total_personal }}</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- Botón de Acción -->
+                    <div class="action-container">
+                        <button type="submit" class="btn-start" id="btn-empezar">
+                            ▶️ Empezar
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+
+    <!-- Pasar los días festivos desde Django a JavaScript -->
+    {{ dias_festivos|json_script:"dias-festivos" }}
+    
+    <script src="{% static 'asignador_turnos/js/calendar.js' %}"></script>
+    <script>
+        // Cargar turnos dinámicamente
+        document.getElementById('grupo-turnos-select').addEventListener('change', function() {
+            const grupo = this.value;
+            const container = document.getElementById('turnos-container');
+            const loading = document.getElementById('turnos-loading');
+            const errorDiv = document.getElementById('turnos-error');
+            const tbody = document.getElementById('turnos-tbody');
+            
+            if (!grupo) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            loading.style.display = 'block';
+            container.style.display = 'none';
+            errorDiv.style.display = 'none';
+            
+            fetch(`/asignador_turnos/obtener-turnos/?grupo=${encodeURIComponent(grupo)}`)
+                .then(response => response.json())
+                .then(data => {
+                    loading.style.display = 'none';
+                    
+                    if (data.error) {
+                        errorDiv.textContent = data.error;
+                        errorDiv.style.display = 'block';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = '';
+                    data.turnos.forEach(turno => {
+                        // Determinar la clase según el tipo de jornada
+                        let jornadaClass = 'jornada-otro';
+                        const jornada = String(turno.Jornada).toLowerCase().trim();
+                        
+                        if (jornada.includes('noche')) {
+                            jornadaClass = 'jornada-noche';
+                        } else if (jornada.includes('dia') || jornada.includes('día')) {
+                            jornadaClass = 'jornada-dia';
+                        } else if (jornada.includes('tarde')) {
+                            jornadaClass = 'jornada-tarde';
+                        } else if (jornada.includes('mañana') || jornada.includes('manana')) {
+                            jornadaClass = 'jornada-manana';
+                        }
+                        
+                        const row = `
+                            <tr class="${jornadaClass}">
+                                <td>${turno.Turno}</td>
+                                <td>${turno.Inicio}</td>
+                                <td>${turno.Fin}</td>
+                                <td>${turno.Jornada}</td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                    
+                    container.style.display = 'block';
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    errorDiv.textContent = 'Error al cargar turnos';
+                    errorDiv.style.display = 'block';
+                });
+        });
+
+        // Manejo dinámico de turnos
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputsCantidad = document.querySelectorAll('.input-cantidad-turnos');
+            
+            // Inicializar checkboxes de asignación equitativa
+            initCheckboxesEquitativos();
+            
+            if (inputsCantidad.length === 0) return;
+            
+            // Función para generar campos de turno dinámicamente
+            function generarCamposTurnos(card, cantidad) {
+                const container = card.querySelector('.turnos-dinamicos-container');
+                const turnosDataScript = card.querySelector('.turnos-data');
+                const total = parseInt(card.dataset.total) || 0;
+                const grupo = card.dataset.grupo;
+                const especialidad = card.dataset.especialidad;
+                
+                // Parsear turnos disponibles
+                let turnosDisponibles = [];
+                try {
+                    turnosDisponibles = JSON.parse(turnosDataScript.textContent);
+                } catch(e) {
+                    console.error('Error parseando turnos:', e);
+                    return;
+                }
+                
+                // Limpiar container
+                container.innerHTML = '';
+                
+                if (cantidad <= 0) {
+                    container.style.display = 'none';
+                    return;
+                }
+                
+                // Crear campos horizontalmente
+                const wrapper = document.createElement('div');
+                wrapper.className = 'turnos-wrapper';
+                
+                for (let i = 0; i < cantidad; i++) {
+                    const turnoGroup = document.createElement('div');
+                    turnoGroup.className = 'turno-group';
+                    
+                    // Select para el turno
+                    const selectTurno = document.createElement('select');
+                    selectTurno.className = 'select-turno';
+                    selectTurno.name = `turno_${grupo}_${especialidad}_${i}`;
+                    
+                    // Opción por defecto
+                    const optionDefault = document.createElement('option');
+                    optionDefault.value = '';
+                    optionDefault.textContent = '-- Turno --';
+                    selectTurno.appendChild(optionDefault);
+                    
+                    // Opciones de turnos
+                    turnosDisponibles.forEach(turno => {
+                        const option = document.createElement('option');
+                        option.value = turno.Turno;
+                        option.textContent = turno.Turno;  // Solo el nombre del turno
+                        selectTurno.appendChild(option);
+                    });
+                    
+                    // Input para cantidad
+                    const inputCantidad = document.createElement('input');
+                    inputCantidad.type = 'number';
+                    inputCantidad.className = 'input-cantidad-personas';
+                    inputCantidad.name = `cantidad_${grupo}_${especialidad}_${i}`;
+                    inputCantidad.min = 0;
+                    inputCantidad.max = total;
+                    inputCantidad.value = 0;
+                    inputCantidad.placeholder = 'Cantidad';
+                    
+                    turnoGroup.appendChild(selectTurno);
+                    turnoGroup.appendChild(inputCantidad);
+                    
+                    wrapper.appendChild(turnoGroup);
+                    
+                    // Validar al cambiar cantidad o turno
+                    inputCantidad.addEventListener('input', () => validarEspecialidad(card));
+                    selectTurno.addEventListener('change', () => validarTurnos(card));
+                }
+                
+                container.appendChild(wrapper);
+                container.style.display = 'flex';
+                
+                // Actualizar badge de turnos requeridos
+                const turnosBadge = card.querySelector('.turnos-badge');
+                const turnosRequeridos = card.querySelector('.turnos-requeridos');
+                if (turnosBadge && turnosRequeridos) {
+                    turnosBadge.dataset.totalTurnos = cantidad;
+                    turnosRequeridos.textContent = cantidad;
+                }
+                
+                // Validar inicialmente
+                validarEspecialidad(card);
+                validarTurnos(card);
+            }
+            
+            // Función para validar que no exceda el total y actualizar badge de asignados
+            function validarEspecialidad(card) {
+                const inputs = card.querySelectorAll('.input-cantidad-personas');
+                const total = parseInt(card.dataset.total) || 0;
+                const mensajeDiv = card.querySelector('.validacion-mensaje');
+                const asignadosBadge = card.querySelector('.asignados-badge');
+                const cantidadAsignada = card.querySelector('.cantidad-asignada');
+                
+                let suma = 0;
+                inputs.forEach(input => {
+                    suma += parseInt(input.value) || 0;
+                });
+                
+                // Actualizar el badge de asignados
+                if (cantidadAsignada) {
+                    cantidadAsignada.textContent = suma;
+                }
+                
+                if (asignadosBadge) {
+                    asignadosBadge.dataset.asignados = suma;
+                    
+                    // Remover clases previas
+                    asignadosBadge.classList.remove('completo', 'incompleto', 'excedido');
+                    
+                    // Agregar clase según el estado
+                    if (suma === total && suma > 0) {
+                        asignadosBadge.classList.add('completo');
+                    } else if (suma > total) {
+                        asignadosBadge.classList.add('excedido');
+                    } else if (suma > 0) {
+                        asignadosBadge.classList.add('incompleto');
+                    }
+                }
+                
+                // Validación de error
+                if (suma > total) {
+                    inputs.forEach(input => input.classList.add('error'));
+                    mensajeDiv.textContent = `⚠️ Error: Asignadas ${suma} personas pero solo hay ${total} disponibles.`;
+                    mensajeDiv.style.display = 'block';
+                    return false;
+                } else {
+                    inputs.forEach(input => input.classList.remove('error'));
+                    mensajeDiv.style.display = 'none';
+                    return true;
+                }
+            }
+            
+            // Función para validar selección de turnos
+            function validarTurnos(card) {
+                const selects = card.querySelectorAll('.select-turno');
+                const turnosBadge = card.querySelector('.turnos-badge');
+                const turnosSeleccionados = card.querySelector('.turnos-seleccionados');
+                const totalTurnosRequeridos = parseInt(turnosBadge?.dataset.totalTurnos) || 0;
+                
+                if (totalTurnosRequeridos === 0 || selects.length === 0) {
+                    // No hay turnos configurados aún
+                    if (turnosBadge) {
+                        turnosBadge.classList.remove('completo', 'incompleto', 'duplicado');
+                    }
+                    return true;
+                }
+                
+                // Contar turnos seleccionados (no vacíos)
+                const turnosValores = [];
+                let countSeleccionados = 0;
+                let hayDuplicados = false;
+                
+                selects.forEach(select => {
+                    const valor = select.value.trim();
+                    if (valor !== '') {
+                        countSeleccionados++;
+                        if (turnosValores.includes(valor)) {
+                            hayDuplicados = true;
+                            select.classList.add('duplicado');
+                        } else {
+                            select.classList.remove('duplicado');
+                            turnosValores.push(valor);
+                        }
+                    } else {
+                        select.classList.remove('duplicado');
+                    }
+                });
+                
+                // Actualizar badge
+                if (turnosSeleccionados) {
+                    turnosSeleccionados.textContent = countSeleccionados;
+                }
+                
+                if (turnosBadge) {
+                    turnosBadge.dataset.seleccionados = countSeleccionados;
+                    
+                    // Remover clases previas
+                    turnosBadge.classList.remove('completo', 'incompleto', 'duplicado');
+                    
+                    // Evaluar estado
+                    if (hayDuplicados) {
+                        turnosBadge.classList.add('duplicado');
+                        return false;
+                    } else if (countSeleccionados === totalTurnosRequeridos && countSeleccionados > 0) {
+                        turnosBadge.classList.add('completo');
+                        return true;
+                    } else if (countSeleccionados > 0) {
+                        turnosBadge.classList.add('incompleto');
+                        return false;
+                    }
+                }
+                
+                return countSeleccionados === totalTurnosRequeridos && !hayDuplicados;
+            }
+            
+            // Event listener para cambios en cantidad de turnos
+            inputsCantidad.forEach(input => {
+                input.addEventListener('change', function() {
+                    const card = this.closest('.periodo-card');
+                    const cantidad = parseInt(this.value) || 0;
+                    generarCamposTurnos(card, cantidad);
+                });
+            });
+            
+            // Función para inicializar checkboxes de asignación equitativa
+            function initCheckboxesEquitativos() {
+                const checkboxes = document.querySelectorAll('.check-equitativo');
+                
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        const periodoHeader = this.closest('.periodo-header');
+                        const semanasContainer = periodoHeader.querySelector('.semanas-container');
+                        const semanasInput = periodoHeader.querySelector('.input-semanas-noche');
+                        
+                        if (this.checked) {
+                            // Asignación equitativa activada
+                            semanasContainer.style.display = 'none';
+                            semanasInput.disabled = true;
+                        } else {
+                            // Asignación equitativa desactivada
+                            semanasContainer.style.display = 'flex';
+                            semanasInput.disabled = false;
+                        }
+                    });
+                });
+            }
+            
+            // Event listener para botones de calcular
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-calcular-periodo')) {
+                    calcularPeriodo(e.target);
+                }
+            });
+            
+            function calcularPeriodo(boton) {
+                const periodoCard = boton.closest('.periodo-card');
+                
+                if (!periodoCard) return;
+                
+                // Obtener datos del período
+                const grupo = periodoCard.dataset.grupo;
+                const especialidad = periodoCard.dataset.especialidad;
+                const total = parseInt(periodoCard.dataset.total) || 0;
+                const fechaInicio = periodoCard.dataset.fechaInicio;
+                const fechaFin = periodoCard.dataset.fechaFin;
+                
+                // Obtener opciones de cálculo
+                const checkEquitativo = periodoCard.querySelector('.check-equitativo');
+                const inputSemanas = periodoCard.querySelector('.input-semanas-noche');
+                const asignacionEquitativa = checkEquitativo ? checkEquitativo.checked : true;
+                const semanasANoche = !asignacionEquitativa && inputSemanas ? parseInt(inputSemanas.value) || 4 : null;
+                
+                // Obtener turnos seleccionados
+                const selects = periodoCard.querySelectorAll('.select-turno');
+                const inputs = periodoCard.querySelectorAll('.input-cantidad-personas');
+                
+                const turnosSeleccionados = [];
+                selects.forEach((select, index) => {
+                    const turno = select.value;
+                    const cantidad = parseInt(inputs[index]?.value) || 0;
+                    
+                    if (turno && cantidad > 0) {
+                        turnosSeleccionados.push({
+                            turno: turno,
+                            cantidad: cantidad
+                        });
+                    }
+                });
+                
+                // Validar antes de calcular
+                if (turnosSeleccionados.length === 0) {
+                    alert('⚠️ Debe seleccionar al menos un turno con cantidad asignada');
+                    return;
+                }
+                
+                // Validar que todos los turnos estén completos
+                const turnosBadge = periodoCard.querySelector('.turnos-badge');
+                const asignadosBadge = periodoCard.querySelector('.asignados-badge');
+                
+                if (turnosBadge && !turnosBadge.classList.contains('completo')) {
+                    alert('⚠️ Debe seleccionar todos los turnos requeridos sin duplicados');
+                    return;
+                }
+                
+                if (asignadosBadge && asignadosBadge.classList.contains('excedido')) {
+                    alert('⚠️ Ha excedido el total de personal disponible');
+                    return;
+                }
+                
+                // Aquí iría la lógica de cálculo (a implementar más adelante)
+                console.log('Calcular período:', {
+                    grupo: grupo,
+                    especialidad: especialidad,
+                    total: total,
+                    fechaInicio: fechaInicio,
+                    fechaFin: fechaFin,
+                    asignacionEquitativa: asignacionEquitativa,
+                    semanasANoche: semanasANoche,
+                    turnos: turnosSeleccionados
+                });
+                
+                // Por ahora, mostrar mensaje de éxito
+                let mensaje = '✅ Datos del período validados correctamente.\n\n';
+                mensaje += 'Grupo: ' + grupo + '\n';
+                mensaje += 'Especialidad: ' + especialidad + '\n';
+                mensaje += 'Periodo: ' + fechaInicio + ' - ' + fechaFin + '\n';
+                mensaje += 'Turnos: ' + turnosSeleccionados.length + '\n';
+                mensaje += 'Asignación equitativa: ' + (asignacionEquitativa ? 'Sí' : 'No') + '\n';
+                if (!asignacionEquitativa) {
+                    mensaje += 'Semanas a noche: ' + semanasANoche;
+                }
+                alert(mensaje);
+            }
+        });
+    </script>
+</body>
+</html>
+

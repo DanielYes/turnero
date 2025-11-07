@@ -1,0 +1,16 @@
+[project]
+name = "malla-turnos-v2"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2.7",
+    "python-dotenv>=1.0.0",
+    "ipykernel>=7.1.0",
+    "pandas>=2.3.3",
+    "psycopg2>=2.9.11",
+    "sqlalchemy>=2.0.44",
+    "openpyxl>=3.1.2",
+    "psycopg2-binary>=2.9.11",
+]
