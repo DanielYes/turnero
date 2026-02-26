@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Archivos - Malla de Turnos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #5568d3;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .instructions h3 {
+            color: #1976D2;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #333;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .instructions code {
+            background: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+            font-weight: 600;
+        }
+
+        .file-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .file-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .file-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .file-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .file-info {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .file-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .file-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-info-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .file-info-value {
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-exists {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .upload-form {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input:hover {
+            border-color: #5568d3;
+            background: #f8f9ff;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .no-file {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📁 Administrar Archivos</h1>
+            <p>Gestión de archivos de Vacaciones e Incapacidades</p>
+            <a href="{% url 'index' %}" class="nav-link">← Volver al Asignador de Turnos</a>
+        </div>
+
+        {% if mensaje %}
+            <div class="alert alert-{{ tipo_mensaje }}">
+                {{ mensaje }}
+            </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="instructions">
+                <h3>📋 Formato Requerido del Archivo Excel</h3>
+                <p style="margin-bottom: 15px;">Los archivos que subas deben tener <strong>exactamente</strong> estas columnas:</p>
+                <ul>
+                    <li><code>ID</code> - Identificador único del empleado</li>
+                    <li><code>NOMBRE</code> - Nombre completo del empleado</li>
+                    <li><code>FECHA INICIO</code> - Fecha de inicio (formato: DD/MM/AAAA o AAAA-MM-DD)</li>
+                    <li><code>FECHA FINAL</code> - Fecha final (formato: DD/MM/AAAA o AAAA-MM-DD)</li>
+                </ul>
+                <p style="margin-top: 15px; color: #d63384; font-weight: 600;">
+                    ⚠️ Los nombres de las columnas deben escribirse EXACTAMENTE como se muestran arriba (en mayúsculas).
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Archivos Actuales</h2>
+            
+            <div class="file-sections">
+                <!-- Sección de Vacaciones -->
+                <div class="file-section">
+                    <h3>🏖️ Vacaciones</h3>
+                    
+                    {% if info_vacaciones %}
+                        <div class="file-info">
+                            <div class="file-info-item">
+                                <span class="file-info-label">Estado:</span>
+                                <span class="status-badge status-exists">✓ Archivo cargado</span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">Registros:</span>
+                                <span class="file-info-value">{{ info_vacaciones.cantidad_registros }}</span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">Última actualización:</span>
+                                <span class="file-info-value">{{ info_vacaciones.fecha_modificacion|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">Tamaño:</span>
+                                <span class="file-info-value">{{ info_vacaciones.tamano|filesizeformat }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="file-info">
+                            <div class="no-file">
+                                <span class="status-badge status-missing">✗ Sin archivo</span>
+                                <p style="margin-top: 10px;">No hay archivo de vacaciones cargado</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post" enctype="multipart/form-data" class="upload-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="tipo_archivo" value="vacaciones">
+                        <div class="form-group">
+                            <label class="form-label">Subir nuevo archivo de vacaciones:</label>
+                            <input type="file" name="archivo" accept=".xlsx,.xls" class="file-input" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">📤 Cargar Archivo</button>
+                    </form>
+                </div>
+
+                <!-- Sección de Incapacidades -->
+                <div class="file-section">
+                    <h3>🏥 Incapacidades</h3>
+                    
+                    {% if info_incapacidades %}
+                        <div class="file-info">
+                            <div class="file-info-item">
+                                <span class="file-info-label">Estado:</span>
+                                <span class="status-badge status-exists">✓ Archivo cargado</span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">Registros:</span>
+                                <span class="file-info-value">{{ info_incapacidades.cantidad_registros }}</span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">Última actualización:</span>
+                                <span class="file-info-value">{{ info_incapacidades.fecha_modificacion|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">Tamaño:</span>
+                                <span class="file-info-value">{{ info_incapacidades.tamano|filesizeformat }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="file-info">
+                            <div class="no-file">
+                                <span class="status-badge status-missing">✗ Sin archivo</span>
+                                <p style="margin-top: 10px;">No hay archivo de incapacidades cargado</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post" enctype="multipart/form-data" class="upload-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="tipo_archivo" value="incapacidades">
+                        <div class="form-group">
+                            <label class="form-label">Subir nuevo archivo de incapacidades:</label>
+                            <input type="file" name="archivo" accept=".xlsx,.xls" class="file-input" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">📤 Cargar Archivo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

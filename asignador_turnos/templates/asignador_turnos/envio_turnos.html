@@ -1,0 +1,847 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Envío de Turnos por Email - Sistema de Turnos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #8BC34A 0%, #7CB342 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #7CB342;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #7CB342;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #689F38;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 179, 66, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #1976D2;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        table thead {
+            background: #7CB342;
+            color: white;
+        }
+        
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table tbody tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .checkbox-cell {
+            text-align: center;
+        }
+        
+        .no-email {
+            color: #f44336;
+            font-style: italic;
+        }
+        
+        .has-email {
+            color: #4CAF50;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-info {
+            background: #E3F2FD;
+            color: #1976D2;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .alert-success {
+            background: #E8F5E9;
+            color: #388E3C;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .alert-error {
+            background: #FFEBEE;
+            color: #C62828;
+            border-left: 4px solid #f44336;
+        }
+        
+        .alert-warning {
+            background: #FFF3E0;
+            color: #EF6C00;
+            border-left: 4px solid #FF9800;
+        }
+        
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7CB342, #8BC34A);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .results-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        
+        .result-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        
+        .result-success {
+            background: #E8F5E9;
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .result-error {
+            background: #FFEBEE;
+            border-left: 3px solid #f44336;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #7CB342;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #7CB342;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #7CB342;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .back-button:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'index' %}" class="back-button">← Volver al inicio</a>
+        
+        <div class="header">
+            <h1>📧 Envío de Turnos por Email</h1>
+            <p>Sistema automatizado de notificación de horarios a empleados</p>
+        </div>
+        
+        <!-- Formulario de Búsqueda -->
+        <div class="section">
+            <div class="section-title">1. Seleccionar Parámetros de Búsqueda</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="grupo">Grupo *</label>
+                    <select id="grupo" required>
+                        <option value="">Seleccione un grupo</option>
+                        <option value="Taller">Taller</option>
+                        <option value="ITS">ITS</option>
+                        <option value="Programacion">Programación</option>
+                        <option value="Infraestructura">Infraestructura</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cargo">Cargo (Opcional)</label>
+                    <select id="cargo">
+                        <option value="">Todos los cargos</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="empleado">Empleado (Opcional)</label>
+                    <select id="empleado">
+                        <option value="">Todos los empleados</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fecha_inicio">Fecha Inicio *</label>
+                    <input type="date" id="fecha_inicio" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="fecha_fin">Fecha Fin *</label>
+                    <input type="date" id="fecha_fin" required>
+                </div>
+            </div>
+            
+            <div style="margin-top: 10px; padding: 10px; background: #E3F2FD; border-radius: 5px; font-size: 13px; color: #1976D2;">
+                💡 <strong>Tip:</strong> Si selecciona un empleado específico, solo se mostrará ese empleado. Deje "Todos los empleados" para ver todos del grupo/cargo.
+            </div>
+            
+            <button class="btn btn-primary" id="btnBuscar" style="margin-top: 15px;">
+                🔍 Buscar Empleados
+            </button>
+        </div>
+        
+        <!-- Vista Previa de Destinatarios -->
+        <div class="section hidden" id="sectionPreview">
+            <div class="section-title">2. Vista Previa y Selección de Destinatarios</div>
+            
+            <div id="alertContainer"></div>
+            
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Total Empleados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statConEmail">0</div>
+                    <div class="stat-label">Con Email</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statSinEmail">0</div>
+                    <div class="stat-label">Sin Email</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statSeleccionados">0</div>
+                    <div class="stat-label">Seleccionados</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px; margin-bottom: 10px;">
+                <label>
+                    <input type="checkbox" id="checkSelectAll">
+                    Seleccionar todos los empleados con email
+                </label>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table id="tablaEmpleados">
+                    <thead>
+                        <tr>
+                            <th class="checkbox-cell">Enviar</th>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Cargo</th>
+                            <th>Grupo</th>
+                            <th>Email</th>
+                            <th>Días</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyEmpleados">
+                    </tbody>
+                </table>
+            </div>
+            
+            <button class="btn btn-secondary" id="btnEnviar" style="margin-top: 20px;" disabled>
+                📤 Enviar Correos a Seleccionados
+            </button>
+        </div>
+        
+        <!-- Progreso de Envío -->
+        <div class="progress-container" id="progressContainer">
+            <div class="section-title">Progreso de Envío</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+            </div>
+            <div class="results-list" id="resultsList"></div>
+        </div>
+        
+        <!-- Historial de Envíos -->
+        <div class="section">
+            <div class="section-title">Historial de Envíos Recientes</div>
+            <button class="btn btn-secondary" id="btnCargarHistorial" style="margin-bottom: 15px;">
+                📋 Cargar Historial (Últimos 30 días)
+            </button>
+            <div id="historialContainer" class="hidden">
+                <div style="overflow-x: auto;">
+                    <table id="tablaHistorial">
+                        <thead>
+                            <tr>
+                                <th>Fecha Envío</th>
+                                <th>Empleado</th>
+                                <th>Email</th>
+                                <th>Grupo</th>
+                                <th>Período</th>
+                                <th>Estado</th>
+                                <th>Usuario</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyHistorial">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let empleadosData = [];
+        let todosLosCargos = [];
+        let todosLosEmpleados = [];
+        
+        // Cargar cargos y empleados cuando se selecciona un grupo
+        document.getElementById('grupo').addEventListener('change', async (e) => {
+            const grupo = e.target.value;
+            const cargoSelect = document.getElementById('cargo');
+            const empleadoSelect = document.getElementById('empleado');
+            
+            // Resetear selects
+            cargoSelect.innerHTML = '<option value="">Todos los cargos</option>';
+            empleadoSelect.innerHTML = '<option value="">Todos los empleados</option>';
+            
+            if (!grupo) return;
+            
+            try {
+                // Cargar cargos y empleados del grupo
+                const response = await fetch('/asignador_turnos/obtener-opciones-empleados/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ grupo })
+                });
+                
+                const data = await response.json();
+                
+                console.log('Respuesta de obtener-opciones-empleados:', data);
+                
+                if (data.success) {
+                    if (data.cargos && data.cargos.length > 0) {
+                        // Agregar cargos únicos
+                        todosLosCargos = data.cargos.sort();
+                        console.log('Cargos cargados:', todosLosCargos);
+                        todosLosCargos.forEach(cargo => {
+                            const option = document.createElement('option');
+                            option.value = cargo;
+                            option.textContent = cargo;
+                            cargoSelect.appendChild(option);
+                        });
+                    } else {
+                        console.warn('No se encontraron cargos para el grupo:', grupo);
+                    }
+                    
+                    if (data.empleados && data.empleados.length > 0) {
+                        // Agregar empleados
+                        todosLosEmpleados = data.empleados.sort((a, b) => 
+                            a.nombre.localeCompare(b.nombre)
+                        );
+                        console.log('Empleados cargados:', todosLosEmpleados.length);
+                        todosLosEmpleados.forEach(emp => {
+                            const option = document.createElement('option');
+                            option.value = emp.id;
+                            option.textContent = `${emp.nombre} (${emp.cargo})`;
+                            empleadoSelect.appendChild(option);
+                        });
+                    } else {
+                        console.warn('No se encontraron empleados para el grupo:', grupo);
+                    }
+                } else {
+                    console.error('Error en respuesta:', data.error || 'Error desconocido');
+                    showAlert('error', 'Error al cargar opciones: ' + (data.error || 'Error desconocido'));
+                }
+            } catch (error) {
+                console.error('Error al cargar opciones:', error);
+                showAlert('error', 'Error al cargar opciones: ' + error.message);
+            }
+        });
+        
+        // Filtrar empleados cuando se selecciona un cargo
+        document.getElementById('cargo').addEventListener('change', (e) => {
+            const cargo = e.target.value;
+            const empleadoSelect = document.getElementById('empleado');
+            
+            // Resetear select de empleados
+            empleadoSelect.innerHTML = '<option value="">Todos los empleados</option>';
+            
+            if (!cargo) {
+                // Mostrar todos los empleados
+                todosLosEmpleados.forEach(emp => {
+                    const option = document.createElement('option');
+                    option.value = emp.id;
+                    option.textContent = `${emp.nombre} (${emp.cargo})`;
+                    empleadoSelect.appendChild(option);
+                });
+            } else {
+                // Filtrar empleados por cargo
+                const empleadosFiltrados = todosLosEmpleados.filter(emp => emp.cargo === cargo);
+                empleadosFiltrados.forEach(emp => {
+                    const option = document.createElement('option');
+                    option.value = emp.id;
+                    option.textContent = `${emp.nombre}`;
+                    empleadoSelect.appendChild(option);
+                });
+            }
+        });
+        
+        // Buscar empleados
+        document.getElementById('btnBuscar').addEventListener('click', async () => {
+            const grupo = document.getElementById('grupo').value;
+            const cargo = document.getElementById('cargo').value;
+            const empleado_id = document.getElementById('empleado').value;
+            const fecha_inicio = document.getElementById('fecha_inicio').value;
+            const fecha_fin = document.getElementById('fecha_fin').value;
+            
+            if (!grupo || !fecha_inicio || !fecha_fin) {
+                showAlert('error', 'Por favor complete los campos obligatorios');
+                return;
+            }
+            
+            const btn = document.getElementById('btnBuscar');
+            btn.disabled = true;
+            btn.innerHTML = '🔍 Buscando... <span class="loading"></span>';
+            
+            try {
+                const response = await fetch('/asignador_turnos/api/empleados-para-envio/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        grupo,
+                        cargo: cargo || null,
+                        empleado_id: empleado_id || null,
+                        fecha_inicio,
+                        fecha_fin
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    empleadosData = data.empleados;
+                    mostrarEmpleados(empleadosData);
+                    document.getElementById('sectionPreview').classList.remove('hidden');
+                    
+                    // Actualizar estadísticas
+                    const conEmail = empleadosData.filter(e => e.tiene_email).length;
+                    const sinEmail = empleadosData.length - conEmail;
+                    document.getElementById('statTotal').textContent = empleadosData.length;
+                    document.getElementById('statConEmail').textContent = conEmail;
+                    document.getElementById('statSinEmail').textContent = sinEmail;
+                    
+                    if (empleadosData.length === 0) {
+                        showAlert('warning', 'No se encontraron empleados con turnos en el período especificado');
+                    } else {
+                        showAlert('success', `Se encontraron ${empleadosData.length} empleados (${conEmail} con email)`);
+                    }
+                } else {
+                    showAlert('error', 'Error: ' + data.error);
+                }
+            } catch (error) {
+                showAlert('error', 'Error al buscar empleados: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔍 Buscar Empleados';
+            }
+        });
+        
+        // Mostrar empleados en tabla
+        function mostrarEmpleados(empleados) {
+            const tbody = document.getElementById('tbodyEmpleados');
+            tbody.innerHTML = '';
+            
+            empleados.forEach(emp => {
+                const tr = document.createElement('tr');
+                const emailClass = emp.tiene_email ? 'has-email' : 'no-email';
+                
+                tr.innerHTML = `
+                    <td class="checkbox-cell">
+                        <input type="checkbox" class="emp-checkbox" 
+                               data-id="${emp.id}" 
+                               ${emp.tiene_email ? '' : 'disabled'}>
+                    </td>
+                    <td>${emp.id}</td>
+                    <td>${emp.nombre}</td>
+                    <td>${emp.cargo}</td>
+                    <td>${emp.grupo}</td>
+                    <td class="${emailClass}">${emp.email}</td>
+                    <td>${emp.total_dias}</td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+            
+            // Agregar listeners a checkboxes
+            document.querySelectorAll('.emp-checkbox').forEach(cb => {
+                cb.addEventListener('change', actualizarSeleccionados);
+            });
+        }
+        
+        // Seleccionar todos
+        document.getElementById('checkSelectAll').addEventListener('change', (e) => {
+            const checked = e.target.checked;
+            document.querySelectorAll('.emp-checkbox:not(:disabled)').forEach(cb => {
+                cb.checked = checked;
+            });
+            actualizarSeleccionados();
+        });
+        
+        // Actualizar contador de seleccionados
+        function actualizarSeleccionados() {
+            const seleccionados = document.querySelectorAll('.emp-checkbox:checked').length;
+            document.getElementById('statSeleccionados').textContent = seleccionados;
+            document.getElementById('btnEnviar').disabled = seleccionados === 0;
+        }
+        
+        // Enviar correos
+        document.getElementById('btnEnviar').addEventListener('click', async () => {
+            const seleccionados = Array.from(document.querySelectorAll('.emp-checkbox:checked'))
+                .map(cb => parseInt(cb.dataset.id));
+            
+            if (seleccionados.length === 0) {
+                showAlert('warning', 'No hay empleados seleccionados');
+                return;
+            }
+            
+            const nombreEmpleados = seleccionados.map(id => {
+                const emp = empleadosData.find(e => e.id === id);
+                return emp ? emp.nombre : '';
+            }).filter(n => n).join(', ');
+            
+            if (!confirm(`¿Está seguro de enviar correos a ${seleccionados.length} empleado(s)?\n\n${nombreEmpleados.substring(0, 200)}${nombreEmpleados.length > 200 ? '...' : ''}`)) {
+                return;
+            }
+            
+            const grupo = document.getElementById('grupo').value;
+            const cargo = document.getElementById('cargo').value;
+            const fecha_inicio = document.getElementById('fecha_inicio').value;
+            const fecha_fin = document.getElementById('fecha_fin').value;
+            
+            // Mostrar progreso
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('resultsList').innerHTML = '';
+            document.getElementById('btnEnviar').disabled = true;
+            
+            try {
+                const response = await fetch('/asignador_turnos/api/enviar-turnos-masivo/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        empleados_ids: seleccionados,
+                        grupo,
+                        cargo: cargo || '',
+                        fecha_inicio,
+                        fecha_fin,
+                        usuario: 'Usuario Web'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Mostrar progreso
+                    const progressFill = document.getElementById('progressFill');
+                    const resultsList = document.getElementById('resultsList');
+                    
+                    progressFill.style.width = '100%';
+                    progressFill.textContent = '100%';
+                    
+                    // Mostrar resultados
+                    data.resultados.forEach((resultado, index) => {
+                        const empleado = empleadosData.find(e => e.id === resultado.empleado_id);
+                        const resultClass = resultado.success ? 'result-success' : 'result-error';
+                        const icon = resultado.success ? '✅' : '❌';
+                        const mensaje = resultado.success 
+                            ? `Enviado a ${resultado.email}`
+                            : `Error: ${resultado.error}`;
+                        
+                        const div = document.createElement('div');
+                        div.className = `result-item ${resultClass}`;
+                        div.textContent = `${icon} ${empleado.nombre}: ${mensaje}`;
+                        resultsList.appendChild(div);
+                    });
+                    
+                    showAlert('success', 
+                        `Proceso completado: ${data.enviados} enviados, ${data.fallidos} fallidos`);
+                    
+                    // Limpiar selección
+                    document.querySelectorAll('.emp-checkbox:checked').forEach(cb => cb.checked = false);
+                    actualizarSeleccionados();
+                } else {
+                    showAlert('error', 'Error: ' + data.error);
+                }
+            } catch (error) {
+                showAlert('error', 'Error al enviar correos: ' + error.message);
+            } finally {
+                document.getElementById('btnEnviar').disabled = false;
+            }
+        });
+        
+        // Cargar historial
+        document.getElementById('btnCargarHistorial').addEventListener('click', async () => {
+            const btn = document.getElementById('btnCargarHistorial');
+            btn.disabled = true;
+            btn.innerHTML = '📋 Cargando... <span class="loading"></span>';
+            
+            try {
+                const response = await fetch('/asignador_turnos/api/historial-envios/?dias=30');
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarHistorial(data.envios);
+                    document.getElementById('historialContainer').classList.remove('hidden');
+                } else {
+                    showAlert('error', 'Error al cargar historial: ' + data.error);
+                }
+            } catch (error) {
+                showAlert('error', 'Error al cargar historial: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📋 Cargar Historial (Últimos 30 días)';
+            }
+        });
+        
+        // Mostrar historial
+        function mostrarHistorial(envios) {
+            const tbody = document.getElementById('tbodyHistorial');
+            tbody.innerHTML = '';
+            
+            if (envios.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No hay envíos registrados</td></tr>';
+                return;
+            }
+            
+            envios.forEach(envio => {
+                const tr = document.createElement('tr');
+                const estadoBadge = envio.estado === 'enviado' 
+                    ? '<span style="color: #4CAF50;">✓ Enviado</span>'
+                    : '<span style="color: #f44336;">✗ Fallido</span>';
+                
+                tr.innerHTML = `
+                    <td>${envio.fecha_envio}</td>
+                    <td>${envio.nombre_empleado}</td>
+                    <td>${envio.email}</td>
+                    <td>${envio.grupo}</td>
+                    <td>${envio.fecha_inicio} / ${envio.fecha_fin}</td>
+                    <td>${estadoBadge}</td>
+                    <td>${envio.usuario_solicitante}</td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Función para mostrar alertas
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = `alert-${type}`;
+            alertContainer.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Función para obtener CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>
+

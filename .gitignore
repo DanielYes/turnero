@@ -80,3 +80,4 @@ provisional.py
 sync_empleados.sh
 test_conexion.py
 
+*.xlsx
